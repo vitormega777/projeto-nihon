@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiragana Trainer - Aprenda Japonês</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS específico do Hiragana Trainer */
+        .trainer-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .trainer-content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .trainer-sidebar {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--cor-primaria);
+            height: fit-content;
+        }
+
+        .trainer-sidebar h3 {
+            color: var(--cor-primaria);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .trainer-sidebar label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .trainer-sidebar input[type="checkbox"] {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .trainer-sidebar select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-family: inherit;
+            color: #333;
+        }
+
+        .trainer-main {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .trainer-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .trainer-header h2 {
+            font-size: 2rem;
+            color: var(--cor-primaria);
+            margin: 0 0 10px 0;
+        }
+
+        .canvas-container {
+            position: relative;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        #canvas {
+            background: white;
+            border: 3px solid var(--cor-primaria);
+            border-radius: 8px;
+            max-width: 100%;
+            height: auto;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        #modelo {
+            position: absolute;
+            font-size: 120px;
+            color: rgba(139, 0, 0, 0.15);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .quiz-question {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .quiz-question .char {
+            font-size: 3rem;
+            color: var(--cor-primaria);
+            display: block;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            color: #333;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .option-btn:hover {
+            border-color: var(--cor-primaria);
+            color: var(--cor-primaria);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(139, 0, 0, 0.2);
+        }
+
+        .option-btn.correct {
+            background-color: #90ee90;
+            border-color: #228b22;
+            color: #228b22;
+        }
+
+        .option-btn.incorrect {
+            background-color: #ffcccb;
+            border-color: #dc143c;
+            color: #dc143c;
+        }
+
+        .trainer-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .trainer-btn {
+            padding: 12px 25px;
+            border: none;
+            background-color: var(--cor-primaria);
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .trainer-btn:hover {
+            background-color: var(--cor-destaque);
+            transform: translateY(-2px);
+        }
+
+        .trainer-btn.secondary {
+            background-color: #999;
+        }
+
+        .trainer-btn.secondary:hover {
+            background-color: #777;
+        }
+
+        .score-board {
+            background: linear-gradient(135deg, var(--cor-primaria), var(--cor-destaque));
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .score-board div {
+            display: inline-block;
+            margin: 0 20px;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            display: block;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .explicacao-card {
+            background: linear-gradient(135deg, #fff9e6, #fffacd);
+            border-left: 4px solid var(--cor-destaque);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .explicacao-card.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .explicacao-card h4 {
+            color: var(--cor-primaria);
+            margin: 0 0 10px 0;
+        }
+
+        .explicacao-card p {
+            margin: 5px 0;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .trainer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .trainer-sidebar {
+                position: fixed;
+                left: -270px;
+                width: 250px;
+                height: 100vh;
+                top: 60px;
+                z-index: 100;
+                box-shadow: 4px 0 12px rgba(0,0,0,0.2);
+                overflow-y: auto;
+                transition: left 0.3s ease;
+            }
+
+            .trainer-sidebar.active {
+                left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            #canvas {
+                max-width: 100%;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="logo">🇯🇵 Japão</div>
+        <button class="menu-toggle" onclick="toggleMenu()">☰</button>
+        <nav class="nav-menu">
+            <ul class="menu">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="index.html#historia">História</a></li>
+                <li><a href="index.html#cultura">Cultura</a></li>
+                <li><a href="index.html#turismo">Turismo</a></li>
+                <li><a href="index.html#gastronomia">Gastronomia</a></li>
+                <li><a href="sobre.html">Blog</a></li>
+                <li><a href="hiragana.html">Hiragana</a></li>
+                <li><a href="katakana.html">Katakana</a></li>
+                <li><a href="kanji.html">Kanji</a></li>
+                <li><a href="contato.html">Contato</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" style="height: 40vh; background: linear-gradient(135deg, var(--cor-primaria), var(--cor-destaque));">
+        <div class="hero-content">
+            <h1>📚 Hiragana Trainer</h1>
+            <p>Aprenda o alfabeto japonês de forma interativa</p>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <section class="secao">
+        <div class="trainer-container">
+            
+            <!-- SIDEBAR -->
+            <div class="trainer-sidebar" id="sidebar">
+                <h3>⚙️ Modo de Treino</h3>
+                <select id="modoSelect" onchange="aplicar()">
+                    <option value="escrita">✏️ Escrita</option>
+                    <option value="quizHR">🔤 Hiragana → Romaji</option>
+                    <option value="quizRH">🔡 Romaji → Hiragana</option>
+                    <option value="grupo">🎯 Identificar Grupo</option>
+                </select>
+
+                <h3>🗂️ Conjuntos</h3>
+                <label><input type="checkbox" value="A" checked> Grupo A (あ)</label>
+                <label><input type="checkbox" value="K" checked> Grupo K (か)</label>
+                <label><input type="checkbox" value="S" checked> Grupo S (さ)</label>
+                <label><input type="checkbox" value="T" checked> Grupo T (た)</label>
+                <label><input type="checkbox" value="N" checked> Grupo N (な)</label>
+                <label><input type="checkbox" value="H" checked> Grupo H (は)</label>
+                <label><input type="checkbox" value="M" checked> Grupo M (ま)</label>
+                <label><input type="checkbox" value="Y" checked> Grupo Y (や)</label>
+                <label><input type="checkbox" value="R" checked> Grupo R (ら)</label>
+                <label><input type="checkbox" value="W" checked> Grupo W (わ)</label>
+
+                <button class="trainer-btn" style="width: 100%; margin-top: 20px;" onclick="aplicar()">Aplicar</button>
+            </div>
+
+            <!-- MAIN AREA -->
+            <div class="trainer-main">
+                <div class="score-board">
+                    <div>
+                        <span class="score-label">Acertos</span>
+                        <span class="score-value" id="acertos">0</span>
+                    </div>
+                    <div>
+                        <span class="score-label">Erros</span>
+                        <span class="score-value" id="erros">0</span>
+                    </div>
+                </div>
+
+                <div id="area"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Sobre</h4>
+                    <p>Aprenda japonês de forma divertida e interativa com nossos treinadores.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Navegação</h4>
+                    <ul>
+                        <li><a href="index.html#historia">História</a></li>
+                        <li><a href="index.html#cultura">Cultura</a></li>
+                        <li><a href="index.html#turismo">Turismo</a></li>
+                        <li><a href="contato.html">Contato</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Redes Sociais</h4>
+                    <div class="sociais">
+                        <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 - Japão: Cultura e Tradição | Desenvolvido com ❤️</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Dados do Hiragana com explicações
+        const grupos = {
+            A: [
+                {r:"A",h:"あ",g:"A",d:"Primeira vogal. Sons puros como 'ah'. Base do sistema silábico."},
+                {r:"I",h:"い",g:"A",d:"Segunda vogal. Som como 'ee'. Frequente em palavras japonesas."},
+                {r:"U",h:"う",g:"A",d:"Terceira vogal. Som como 'oo'. Não possui lábios arredondados."},
+                {r:"E",h:"え",g:"A",d:"Quarta vogal. Som como 'é'. Similar ao 'e' em português."},
+                {r:"O",h:"お",g:"A",d:"Quinta vogal. Som como 'ó'. Completa as 5 vogais do japonês."}
+            ],
+            K: [
+                {r:"KA",h:"か",g:"K",d:"'Ka' - som de 'c' duro em 'cama'. Muito comum em nomes."},
+                {r:"KI",h:"き",g:"K",d:"'Ki' - som de 'k' + 'i'. Início de muitas palavras."},
+                {r:"KU",h:"く",g:"K",d:"'Ku' - som de 'k' + 'u'. Suave e natural na pronúncia."},
+                {r:"KE",h:"け",g:"K",d:"'Ke' - som de 'k' + 'é'. Estrutura simples e comum."},
+                {r:"KO",h:"こ",g:"K",d:"'Ko' - som de 'c' duro + 'o'. Finaliza o grupo K."}
+            ],
+            S: [
+                {r:"SA",h:"さ",g:"S",d:"'Sa' - som de 's' + 'a'. Como 'sa' em 'sabor'."},
+                {r:"SHI",h:"し",g:"S",d:"'Shi' - som de 'x' em português ou 'sh' em inglês."},
+                {r:"SU",h:"す",g:"S",d:"'Su' - som de 's' + 'u'. Similar a 'su' em 'sumo'."},
+                {r:"SE",h:"せ",g:"S",d:"'Se' - som de 's' + 'é'. Estrutura consonantal clara."},
+                {r:"SO",h:"そ",g:"S",d:"'So' - som de 's' + 'o'. Finaliza o grupo S."}
+            ],
+            T: [
+                {r:"TA",h:"た",g:"T",d:"'Ta' - som de 't' + 'a'. Oclusiva explosiva clara."},
+                {r:"CHI",h:"ち",g:"T",d:"'Chi' - som de 'tch' em 'tchau'. Pronúncia especial."},
+                {r:"TSU",h:"つ",g:"T",d:"'Tsu' - som de 'ts' em 'tsunami'. Característica do grupo T."},
+                {r:"TE",h:"て",g:"T",d:"'Te' - som de 't' + 'é'. Simples e direto."},
+                {r:"TO",h:"と",g:"T",d:"'To' - som de 't' + 'o'. Finaliza o grupo T."}
+            ],
+            N: [
+                {r:"NA",h:"な",g:"N",d:"'Na' - som de 'n' + 'a'. Como 'na' em 'nada'."},
+                {r:"NI",h:"に",g:"N",d:"'Ni' - som de 'n' + 'i'. Frequente em estruturas gramaticais."},
+                {r:"NU",h:"ぬ",g:"N",d:"'Nu' - som de 'n' + 'u'. Menos comum que outros."},
+                {r:"NE",h:"ね",g:"N",d:"'Ne' - som de 'n' + 'é'. Marca partículas questionadoras."},
+                {r:"NO",h:"の",g:"N",d:"'No' - som de 'n' + 'o'. Partícula possessiva importante."}
+            ],
+            H: [
+                {r:"HA",h:"は",g:"H",d:"'Ha' - aspirado como 'h' + 'a'. Som de aspiração clara."},
+                {r:"HI",h:"ひ",g:"H",d:"'Hi' - som de 'h' + 'i'. Aspiração suave."},
+                {r:"FU",h:"ふ",g:"H",d:"'Fu' - som entre 'f' e 'h' + 'u'. Pronúncia especial do grupo."},
+                {r:"HE",h:"へ",g:"H",d:"'He' - som de 'h' + 'é'. Partícula direcional importante."},
+                {r:"HO",h:"ほ",g:"H",d:"'Ho' - som de 'h' + 'o'. Finaliza o grupo H."}
+            ],
+            M: [
+                {r:"MA",h:"ま",g:"M",d:"'Ma' - som de 'm' + 'a'. Nasal e macio."},
+                {r:"MI",h:"み",g:"M",d:"'Mi' - som de 'm' + 'i'. Frequente em vocabulário."},
+                {r:"MU",h:"む",g:"M",d:"'Mu' - som de 'm' + 'u'. Som completo e resonante."},
+                {r:"ME",h:"め",g:"M",d:"'Me' - som de 'm' + 'é'. Significado comum: olho."},
+                {r:"MO",h:"も",g:"M",d:"'Mo' - som de 'm' + 'o'. Partícula de inclusão ('também')."}
+            ],
+            Y: [
+                {r:"YA",h:"や",g:"Y",d:"'Ya' - som de 'y' + 'a'. Semiconsoante palatal."},
+                {r:"YU",h:"ゆ",g:"Y",d:"'Yu' - som de 'y' + 'u'. Menos comum que YA."},
+                {r:"YO",h:"よ",g:"Y",d:"'Yo' - som de 'y' + 'o'. Finaliza o grupo Y reduzido."}
+            ],
+            R: [
+                {r:"RA",h:"ら",g:"R",d:"'Ra' - som de 'r' leve, entre 'r' e 'l'. Batido."},
+                {r:"RI",h:"り",g:"R",d:"'Ri' - som de 'r' + 'i'. Comum em sufixos."},
+                {r:"RU",h:"る",g:"R",d:"'Ru' - som de 'r' + 'u'. Forma verbal comum."},
+                {r:"RE",h:"れ",g:"R",d:"'Re' - som de 'r' + 'é'. Passado masculino casual."},
+                {r:"RO",h:"ろ",g:"R",d:"'Ro' - som de 'r' + 'o'. Finaliza o grupo R."}
+            ],
+            W: [
+                {r:"WA",h:"わ",g:"W",d:"'Wa' - som de 'w' + 'a'. Arcaico mas ainda usado."},
+                {r:"WO",h:"を",g:"W",d:"'Wo' - partícula de objeto direto. Pronuncia-se 'o'."},
+                {r:"N",h:"ん",g:"W",d:"'N' - consoante nasal final. Som independente único."}
+            ]
+        };
+
+        let pool = [], lista = [], atual;
+        let acertos = 0, erros = 0;
+
+        function toggleMenu() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+
+        function aplicar() {
+            pool = [];
+            document.querySelectorAll(".trainer-sidebar input:checked").forEach(cb => {
+                if (grupos[cb.value]) {
+                    pool = pool.concat(grupos[cb.value]);
+                }
+            });
+            lista = [...pool];
+            gerar();
+            document.getElementById("sidebar").classList.remove("active");
+        }
+
+        function gerar() {
+            if (lista.length === 0) lista = [...pool];
+            let i = Math.floor(Math.random() * lista.length);
+            atual = lista.splice(i, 1)[0];
+
+            let modo = document.getElementById("modoSelect").value;
+            let area = document.getElementById("area");
+            area.innerHTML = "";
+
+            if (modo === "escrita") {
+                area.innerHTML = `
+                    <div class="trainer-header">
+                        <h2>Desenhe: <span style="color: var(--cor-destaque);">${atual.r}</span></h2>
+                    </div>
+                    <div class="canvas-container">
+                        <div id="modelo"></div>
+                        <canvas id="canvas" width="400" height="300"></canvas>
+                    </div>
+                    <div class="trainer-buttons">
+                        <button class="trainer-btn" onclick="verificar()">✓ Verificar</button>
+                        <button class="trainer-btn secondary" onclick="limpar()">🗑️ Limpar</button>
+                        <button class="trainer-btn" onclick="gerar()">→ Próxima</button>
+                    </div>
+                `;
+                setupCanvas();
+            } else if (modo === "quizHR") {
+                criarQuiz(atual.h, atual.r, "r");
+            } else if (modo === "quizRH") {
+                criarQuiz(atual.r, atual.h, "h");
+            } else if (modo === "grupo") {
+                criarQuiz(atual.h, atual.g, "g");
+            }
+        }
+
+        function mostrarExplicacao() {
+            let explicacao = document.getElementById("explicacaoCard");
+            if (!explicacao) {
+                let area = document.getElementById("area");
+                let card = document.createElement("div");
+                card.id = "explicacaoCard";
+                card.className = "explicacao-card active";
+                card.innerHTML = `
+                    <h4>💡 Saiba Mais sobre "${atual.h}"</h4>
+                    <p><strong>Romaji:</strong> ${atual.r}</p>
+                    <p><strong>Grupo:</strong> Grupo ${atual.g}</p>
+                    <p><strong>Explicação:</strong> ${atual.d}</p>
+                `;
+                area.appendChild(card);
+            }
+        }
+
+        function criarQuiz(pergunta, correta, tipo) {
+            let opcoes = [correta];
+
+            while (opcoes.length < 4) {
+                let aleatorio = pool[Math.floor(Math.random() * pool.length)];
+                let valor = aleatorio[tipo];
+                if (!opcoes.includes(valor)) opcoes.push(valor);
+            }
+
+            opcoes.sort(() => Math.random() - 0.5);
+
+            let area = document.getElementById("area");
+            area.innerHTML = `
+                <div class="quiz-question">
+                    <span class="char">${pergunta}</span>
+                </div>
+                <div class="options" id="optionsContainer"></div>
+            `;
+
+            let container = document.getElementById("optionsContainer");
+            opcoes.forEach(op => {
+                let btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerText = op;
+                btn.onclick = () => {
+                    if (op === correta) {
+                        acertos++;
+                        btn.classList.add("correct");
+                        btn.disabled = true;
+                        atualizarScore();
+                        mostrarExplicacao();
+                        setTimeout(gerar, 2500);
+                    } else {
+                        erros++;
+                        btn.classList.add("incorrect");
+                        btn.disabled = true;
+                        atualizarScore();
+                        setTimeout(gerar, 1500);
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function atualizarScore() {
+            document.getElementById("acertos").innerText = acertos;
+            document.getElementById("erros").innerText = erros;
+        }
+
+        function verificar() {
+            document.getElementById("modelo").innerText = atual.h;
+        }
+
+        function setupCanvas() {
+            const canvas = document.getElementById("canvas");
+            const ctx = canvas.getContext("2d");
+            let desenhando = false;
+
+            canvas.addEventListener("pointerdown", () => desenhando = true);
+            canvas.addEventListener("pointerup", () => {
+                desenhando = false;
+                ctx.beginPath();
+            });
+            canvas.addEventListener("pointermove", (e) => {
+                if (!desenhando) return;
+                const rect = canvas.getBoundingClientRect();
+                ctx.lineWidth = 4;
+                ctx.lineCap = "round";
+                ctx.strokeStyle = "var(--cor-primaria)";
+                ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            });
+        }
+
+        function limpar() {
+            const canvas = document.getElementById("canvas");
+            if (canvas) {
+                canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+                document.getElementById("modelo").innerText = "";
+            }
+        }
+
+        // Iniciar
+        aplicar();
+    </script>
+
+</body>
+</html>
